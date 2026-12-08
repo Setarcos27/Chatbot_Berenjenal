@@ -1,0 +1,21 @@
+# --- Secretos -------------------------------------------------------------
+# La clave de DeepSeek NUNCA se sube al repositorio: en Render se configura en
+# Environment → DEEPSEEK_API_KEY. En local, en el archivo .env (no versionado).
+.env
+.env.*
+!.env.example
+
+# --- Entorno virtual de Python --------------------------------------------
+.venv/
+venv/
+env/
+
+# --- Basura de Python ------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# --- Herramientas / sistema ------------------------------------------------
+.DS_Store
+*.log

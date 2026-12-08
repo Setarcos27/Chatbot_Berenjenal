@@ -4,8 +4,13 @@
  * JavaScript vanilla (sin jQuery) que conecta con el backend Flask:
  *
  *   POST {endpoint}
- *   body:  {"pregunta": "..."}
- *   resp:  {"respuesta": "...", "categoria": "A|B|C", "fuente": "archivo.md"}
+ *   body:  {"pregunta": "...", "session_id": "uuid"}
+ *   resp:  {"respuesta": "...", "fuente": "archivo.md"}
+ *
+ * El backend responde siempre HTTP 200: si algo falla devuelve una respuesta de
+ * cortesía con personalidad (HortensIA), así que el widget muestra un mensaje
+ * en personaje y no un error técnico. La `fuente` se pinta como "📄 {fuente}"
+ * cuando viene informada (puede llegar vacía).
  *
  * La configuración (URL del endpoint y textos) llega desde PHP mediante
  * wp_localize_script en la variable global `chatbotBerenjenal`.
@@ -22,6 +27,11 @@
 	// =========================================================================
 
 	var config = window.chatbotBerenjenal || {};
+
+	// Identificador de sesión: un UUID nuevo por carga de página, de modo que
+	// recargar la página equivale a empezar una conversación nueva. El backend
+	// lo usa para recordar los últimos mensajes (memoria multi-turno).
+	var SESSION_ID = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
 
 	var AJUSTES = {
 		// URL del endpoint /chat (configurable desde Ajustes → Chatbot El Berenjenal).
@@ -307,7 +317,7 @@
 			fetch(AJUSTES.endpoint, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ pregunta: pregunta }),
+				body: JSON.stringify({ pregunta: pregunta, session_id: SESSION_ID }),
 				signal: controlador.signal
 			})
 				.then(function (respuesta) {

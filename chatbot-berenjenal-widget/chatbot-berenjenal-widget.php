@@ -3,7 +3,7 @@
  * Plugin Name:       Chatbot El Berenjenal
  * Plugin URI:        https://vagamundis.org
  * Description:       Widget de chat flotante para el huerto comunitario El Berenjenal. Se conecta al backend Flask (endpoint POST /chat) y es configurable desde Ajustes → Chatbot El Berenjenal. Incluye el shortcode [chatbot_berenjenal].
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            Vagamundis
  * License:           GPL-2.0-or-later
  * Text Domain:       chatbot-berenjenal
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Constantes del plugin
 // =============================================================================
 
-define( 'CHATBOT_BERENJENAL_VERSION', '1.0.0' );
+define( 'CHATBOT_BERENJENAL_VERSION', '1.1.0' );
 define( 'CHATBOT_BERENJENAL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'CHATBOT_BERENJENAL_OPCION_ENDPOINT', 'chatbot_berenjenal_endpoint' );
 
@@ -153,7 +153,7 @@ function chatbot_berenjenal_cargar_assets() {
 		'chatbotBerenjenal',
 		array(
 			'endpoint'          => esc_url_raw( chatbot_berenjenal_obtener_endpoint() ),
-			'mensajeBienvenida' => __( '¡Hola! Soy el chatbot de El Berenjenal 🌱 Pregúntame sobre el proyecto, la asociación, permacultura, compost, riego o el huerto.', 'chatbot-berenjenal' ),
+			'mensajeBienvenida' => __( '¡Hola, mi arma! 🌱 Soy HortensIA, la vecina del Berenjenal. Pregúntame lo que quieras sobre el proyecto, el huerto, el compost, el riego o la permacultura. ¡Anda, no seas tímido y dale al teclado!', 'chatbot-berenjenal' ),
 			'mensajeError'      => __( 'Ups… no he podido conectar con el huerto. Inténtalo de nuevo en un momento. 🌱', 'chatbot-berenjenal' ),
 			'textoEscribiendo'  => __( 'escribiendo…', 'chatbot-berenjenal' ),
 		)
