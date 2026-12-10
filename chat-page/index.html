@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<title>Habla con HortensIA — El Berenjenal</title>
+	<meta name="description" content="HortensIA, la vecina digital de El Berenjenal: pregúntale lo que quieras sobre el huerto, el compost, el riego o la permacultura.">
+
+	<!-- Página de servicio: no interesa que la indexen los buscadores (evita
+	     tráfico anónimo gastando la API). Bórralo si quieres que salga en Google. -->
+	<meta name="robots" content="noindex">
+
+	<!-- Favicon con emoji, sin archivos extra. -->
+	<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
+
+	<!-- Estilos del widget (los mismos que usa el plugin de WordPress). -->
+	<link rel="stylesheet" href="assets/css/chatbot-style.css">
+
+	<!--
+		Estilos SOLO de esta página (barra superior, pie y tamaño del chat).
+		No forman parte del widget: el plugin de WordPress no los necesita.
+	-->
+	<style>
+		:root {
+			--cb-pagina-fondo: #eef3ea;
+			--cb-pagina-borde: #dfe8d9;
+		}
+
+		* { box-sizing: border-box; }
+
+		html, body { height: 100%; }
+
+		body.cb-pagina {
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			min-height: 100dvh;
+			background: var(--cb-pagina-fondo);
+			color: #2e2a25;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		/* --- Barra superior ------------------------------------------------ */
+		.cb-pagina__barra {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			padding: 12px 20px;
+			background: #fff;
+			border-bottom: 1px solid var(--cb-pagina-borde);
+			flex-shrink: 0;
+		}
+
+		.cb-pagina__marca {
+			font-weight: 700;
+			font-size: 16px;
+			color: #2e7d32;
+			text-decoration: none;
+			letter-spacing: 0.2px;
+		}
+
+		.cb-pagina__volver {
+			font-size: 14px;
+			color: #6d6a63;
+			text-decoration: none;
+			border: 1px solid var(--cb-pagina-borde);
+			border-radius: 999px;
+			padding: 6px 14px;
+			transition: background 0.2s ease, color 0.2s ease;
+			white-space: nowrap;
+		}
+
+		.cb-pagina__volver:hover { background: #f3f6f0; color: #2e7d32; }
+
+		/* --- Zona central: el chat ocupa todo el alto disponible ----------- */
+		.cb-pagina__principal {
+			flex: 1;
+			min-height: 0;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			max-width: 820px;
+			margin: 0 auto;
+			padding: 16px;
+		}
+
+		/* El contenedor del widget se estira en vertical... */
+		.cb-pagina .chatbot-berenjenal--embebido {
+			display: flex;
+			width: 100%;
+			min-height: 0;
+		}
+
+		/* ...y la ventana del chat ocupa todo ese espacio. */
+		.cb-pagina .chatbot-berenjenal--embebido .chatbot-berenjenal__ventana {
+			width: 100%;
+			max-width: none;
+			height: auto;
+			max-height: none;
+			flex: 1;
+			min-height: 0;
+		}
+
+		/* --- Pie ------------------------------------------------------------ */
+		.cb-pagina__pie {
+			flex-shrink: 0;
+			padding: 10px 20px 14px;
+			text-align: center;
+			font-size: 12px;
+			line-height: 1.5;
+			color: #6d6a63;
+		}
+
+		.cb-pagina__pie p { margin: 2px 0; }
+
+		.cb-pagina__pie a { color: #2e7d32; text-decoration: none; }
+
+		.cb-pagina__pie a:hover { text-decoration: underline; }
+
+		/* --- Móvil: chat a pantalla completa, sin adornos ------------------ */
+		@media (max-width: 600px) {
+			.cb-pagina__barra { padding: 10px 14px; }
+			.cb-pagina__principal { padding: 0; }
+			.cb-pagina .chatbot-berenjenal--embebido .chatbot-berenjenal__ventana { border-radius: 0; }
+			.cb-pagina__pie { display: none; }
+		}
+	</style>
+</head>
+<body class="cb-pagina">
+
+	<header class="cb-pagina__barra">
+		<!-- Cambia estos dos enlaces por tu web o tu página de WordPress.com. -->
+		<a class="cb-pagina__marca" href="https://vagamundis.org">🌱 El Berenjenal</a>
+		<a class="cb-pagina__volver" href="https://vagamundis.org">← Volver al sitio</a>
+	</header>
+
+	<main class="cb-pagina__principal">
+		<!--
+			Este es exactamente el HTML que genera el plugin de WordPress en modo
+			"embebido" (el del shortcode). El JavaScript lo detecta por la clase
+			`chatbot-berenjenal--embebido` y arranca el chat.
+		-->
+		<div class="chatbot-berenjenal chatbot-berenjenal--embebido">
+			<div class="chatbot-berenjenal__ventana" role="dialog" aria-label="Chat de El Berenjenal">
+				<header class="chatbot-berenjenal__cabecera">
+					<span class="chatbot-berenjenal__titulo">🌱 El Berenjenal</span>
+					<button type="button" class="chatbot-berenjenal__cerrar" aria-label="Cerrar el chat">✕</button>
+				</header>
+				<div class="chatbot-berenjenal__mensajes" role="log" aria-live="polite"></div>
+				<form class="chatbot-berenjenal__formulario" novalidate>
+					<input type="text" class="chatbot-berenjenal__entrada" placeholder="Escribe tu pregunta…" autocomplete="off" maxlength="500" aria-label="Escribe tu pregunta">
+					<button type="submit" class="chatbot-berenjenal__enviar" aria-label="Enviar mensaje">➤</button>
+				</form>
+			</div>
+		</div>
+	</main>
+
+	<footer class="cb-pagina__pie">
+		<p>HortensIA, la vecina digital de El Berenjenal · Asociación Vagamundis (La Luisiana, Sevilla)</p>
+		<p>¿Algo no funciona? Escríbenos a <a href="mailto:info@vagamundis.org">info@vagamundis.org</a></p>
+	</footer>
+
+	<!-- 1) Configuración (endpoint y textos). Debe ir ANTES del widget. -->
+	<script src="config.js"></script>
+	<!-- 2) Lógica del chat (idéntica a la del plugin de WordPress). -->
+	<script src="assets/js/chatbot-widget.js"></script>
+</body>
+</html>

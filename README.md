@@ -50,6 +50,11 @@ repositories/                         # Base de conocimiento y datos
   └── forbidden_topics.json           # Temas vetados (vacío por defecto)
 chatbot-berenjenal-widget/            # Plugin de WordPress (v1.1.0)
 chatbot-berenjenal-widget.zip         # Plugin empaquetado, listo para subir
+chat-page/                            # Página de chat autónoma (sin WordPress)
+  ├── index.html                      #   marcado y estilos de la página
+  ├── config.js                       #   endpoint y textos ← editar aquí
+  └── assets/                         #   CSS y JS copiados del plugin
+scripts/empaquetar.sh                 # Sincroniza assets y reempaqueta el .zip
 requirements.txt                      # Flask, flask-cors, gunicorn
 .env.example                          # Plantilla de variables de entorno
 ```
@@ -175,9 +180,85 @@ workers cada uno tendría su propio historial.
 
 ## Widget de WordPress
 
-El plugin `chatbot-berenjenal-widget` (v1.1.0) es el frontend: botón flotante y shortcode `[chatbot_berenjenal]`. Tras cambiar el JS o el PHP hay que **volver a empaquetar** `chatbot-berenjenal-widget.zip` y reinstalarlo en WordPress (Plugins → Añadir nuevo → Subir plugin).
+El plugin `chatbot-berenjenal-widget` (v1.1.0) es el frontend: botón flotante y shortcode `[chatbot_berenjenal]`. Tras cambiar el JS o el PHP hay que **volver a empaquetar** `chatbot-berenjenal-widget.zip` y reinstalarlo en WordPress (Plugins → Añadir nuevo → Subir plugin):
+
+```bash
+./scripts/empaquetar.sh
+```
 
 En **Ajustes → Chatbot El Berenjenal** se configura la URL del endpoint, por ejemplo `https://tu-backend.onrender.com/chat`.
+
+> Este plugin necesita un WordPress donde se puedan instalar plugins: un plan de
+> **pago** de WordPress.com (Personal en adelante) o un WordPress autoalojado. En
+> el plan gratuito no aparece «Subir plugin»; para ese caso está la página de
+> chat autónoma de la sección siguiente.
+
+## Página de chat sin plugin (plan gratuito de WordPress.com)
+
+En WordPress.com **los plugins sólo funcionan en los planes de pago**, y el bloque
+«HTML personalizado» elimina `<iframe>`, `<script>`, `<style>` y `<form>` salvo que
+el plan tenga el hosting activado. O sea: en el plan gratuito el `.zip` no se puede
+subir y tampoco se puede pegar el widget a mano.
+
+La salida es desacoplar el widget de WordPress. La carpeta `chat-page/` es una
+página de chat completa y autónoma que usa **el mismo CSS y el mismo JS que el
+plugin**, y se publica gratis en cualquier hosting estático. En WordPress.com sólo
+hace falta un botón o un enlace al menú que apunte a esa URL.
+
+**Lo que se gana:** coste cero, sin plugins ni mantenimiento, y el mismo HortensIA.
+**Lo que se pierde:** no hay burbuja flotante en todas las páginas del sitio; quien
+quiera chatear pulsa un botón y va a la página del chat.
+
+### 1. Preparar la página
+
+```bash
+./scripts/empaquetar.sh     # copia el CSS/JS del plugin a chat-page/assets/
+```
+
+Después edita **`chat-page/config.js`** y pon en `endpoint` la URL de tu backend en
+Render terminada en `/chat`:
+
+```js
+endpoint: 'https://tu-backend.onrender.com/chat',
+```
+
+> Tiene que ser `https://`: una página servida por https no puede llamar a un
+> backend http. El valor de ejemplo (`localhost:5000`) sólo vale en tu ordenador.
+
+Los enlaces de la barra superior y del pie (a tu web o a tu sitio de WordPress.com)
+se cambian directamente en `chat-page/index.html`.
+
+### 2. Publicarla gratis
+
+Cualquiera de estas tres sirve, sin tarjeta ni dominio propio:
+
+| Opción | Cómo | URL resultante |
+| --- | --- | --- |
+| **Netlify Drop** (la más rápida) | <https://app.netlify.com/drop> → arrastra la carpeta `chat-page/` | `algo-aleatorio.netlify.app` (renombrable) |
+| **Cloudflare Pages** | *Workers & Pages → Create → Pages → Upload assets* → sube `chat-page/` | `tu-proyecto.pages.dev` |
+| **GitHub Pages** | Sube el contenido de `chat-page/` a un repo → *Settings → Pages* | `usuario.github.io/repo` |
+
+Con Netlify o Cloudflare se le puede conectar luego un dominio propio, también gratis.
+
+### 3. Enlazarla desde WordPress.com
+
+1. Edita la página o entrada donde quieras el acceso y añade un bloque **Botones**:
+   texto «Habla con HortensIA 🌱» y enlace a la URL del paso 2.
+2. Opcional: en *Apariencia → Menú*, añade un **enlace personalizado** con esa misma
+   URL para tenerlo en el menú de todo el sitio.
+
+No hay que tocar nada más: el plan gratuito permite enlaces y botones sin problema.
+
+### 4. Recomendado: cerrar el CORS
+
+Por defecto el backend acepta peticiones de cualquier origen (`ALLOWED_ORIGINS=*`).
+Cuando la página esté publicada, limita el acceso en Render → *Environment*:
+
+```
+ALLOWED_ORIGINS=https://tu-pagina.netlify.app,https://tusitio.wordpress.com
+```
+
+Así nadie puede usar tu backend (ni tu clave de DeepSeek) desde otra web.
 
 ## Problemas habituales
 
@@ -187,3 +268,5 @@ En **Ajustes → Chatbot El Berenjenal** se configura la URL del endpoint, por e
 | `latency_ms` cerca de 18000 y `fallback: true` | DeepSeek no responde a tiempo; el widget ya recibe una respuesta de cortesía. |
 | El widget dice que no puede conectar | URL del endpoint mal configurada en los ajustes del plugin, o backend dormido (el plan free de Render tarda 30-60 s en despertar la primera vez). |
 | `cached_tokens: 0` siempre | Normal en la primera petición tras un reinicio; luego el prefijo se cachea. |
+| En WordPress.com no aparece «Plugins → Subir plugin» | Plan gratuito: los plugins sólo existen en los planes de pago. Usa la página de chat autónoma (`chat-page/`). |
+| La consola del navegador muestra un error de CORS | `ALLOWED_ORIGINS` en Render no incluye el dominio donde está publicada la página de chat. |
